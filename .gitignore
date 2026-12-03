@@ -1,0 +1,9 @@
+dist/
+outputs/
+data/
+notices/
+.env*
+.dev.vars*
+*.key
+*.pem
+*.pfx

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Registro visitatori · Exteta</title>
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/site.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="bar">
+      <div class="brand"><img src="/exteta-logo.png" alt="Exteta" width="511" height="65"><span data-t="location">Reception · Brenna</span></div>
+      <div class="toolbar">
+        <button hidden id="ipad-register" class="header-menu" type="button" aria-controls="register" data-t="register">Registro accessi</button>
+        <div class="languages" aria-label="Lingua / Language">
+          <button type="button" data-lang="it" aria-pressed="true">IT</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button hidden id="logout" class="logout" type="button" data-t="logout">Esci</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1 data-t="title">Registro visitatori</h1><p id="today"></p></div>
+      <div class="account" id="account" hidden></div>
+    </div>
+    <p id="access" class="notice" role="status" data-t="loading">Caricamento…</p>
+    <section class="panel login" id="login" aria-labelledby="login-title" hidden>
+      <header class="section-title"><h2 id="login-title" data-t="signIn">Accedi</h2></header>
+      <form id="login-form" method="post" action="/api/login">
+        <label><span data-t="username">Nome utente</span><input name="username" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label><span data-t="password">Password</span><input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+        <button class="primary" type="submit" data-t="signIn">Accedi</button>
+        <p id="login-status" class="feedback" role="status" hidden></p>
+      </form>
+    </section>
+    <nav id="navigation" aria-label="Registro" hidden>
+      <button type="button" id="new-tab" aria-pressed="true" data-t="newVisit">Nuovo ingresso</button>
+      <button type="button" id="register-tab" aria-pressed="false" data-t="register">Registro accessi</button>
+    </nav>
+    <section class="panel" id="check-in" aria-labelledby="form-title" hidden>
+      <header class="section-title">
+        <h2 id="form-title" data-t="newVisit">Nuovo ingresso</h2>
+        <p data-t="formHelp">Compila i dati della visita, consulta l’informativa e firma sullo schermo.</p>
+      </header>
+      <form id="visit-form">
+        <fieldset id="visit-fields">
+          <div class="fields">
+            <label><span data-t="name">Nome e cognome</span><input name="name" required maxlength="120" autocomplete="name"></label>
+            <label><span data-t="company">Azienda / ente</span><input name="company" required maxlength="120" autocomplete="organization"></label>
+            <label><span data-t="host">Referente interno</span><input name="host" required maxlength="120"></label>
+            <label><span data-t="badge">N. badge</span><small data-t="optional">Facoltativo</small><input name="badge" maxlength="40"></label>
+            <label><span data-t="plate">Targa</span><small data-t="optional">Facoltativo</small><input name="plate" maxlength="24" autocapitalize="characters"></label>
+          </div>
+          <section class="privacy" aria-labelledby="notice-title">
+            <div class="section-row">
+              <h3 id="notice-title" data-t="privacy">Informativa privacy e norme di sicurezza</h3>
+              <div class="notice-links">
+                <a data-notice="it" lang="it" target="_blank" rel="noopener" hidden>Italiano (PDF)</a>
+                <a data-notice="en" lang="en" target="_blank" rel="noopener" hidden>English (PDF)</a>
+              </div>
+            </div>
+            <p id="pending" class="muted" data-t="pending">Registrazioni sospese in attesa delle informative in italiano e in inglese.</p>
+            <label class="check"><input id="consent" type="checkbox" required><span id="consent-label" data-t="consent">Dichiaro di aver preso visione dell’informativa privacy e delle norme di sicurezza.</span></label>
+          </section>
+          <section class="sign" aria-labelledby="sign-title">
+            <div class="section-row"><h3 id="sign-title" data-t="signature">Firma del visitatore</h3><button type="button" class="secondary" id="clear" data-t="clear">Cancella firma</button></div>
+            <p class="muted" id="sign-help" data-t="signHelp">Firma con il dito o con Apple Pencil.</p>
+            <canvas id="signature" aria-labelledby="sign-title" aria-describedby="sign-help"></canvas>
+          </section>
+        </fieldset>
+        <footer class="actions"><button class="primary" id="submit" type="submit" data-t="submit" disabled>Registra ingresso</button></footer>
+      </form>
+      <p class="feedback" id="form-status" role="status" hidden></p>
+    </section>
+    <section class="panel" id="register" aria-labelledby="list-title" hidden>
+      <header class="section-title"><h2 id="list-title" data-t="register">Registro accessi</h2><p data-t="listHelp">Consulta le visite e registra l’uscita.</p></header>
+      <form class="filters" id="filters">
+        <label><span data-t="month">Mese</span><input type="month" id="month" required></label>
+        <label><span data-t="status">Stato</span><select id="visit-status"><option value="all" data-t="all">Tutti</option><option value="present" data-t="present">Presenti</option><option value="out" data-t="out">Usciti</option></select></label>
+        <button type="submit" class="secondary" data-t="refresh">Aggiorna</button>
+      </form>
+      <p class="feedback" id="list-status" role="status" hidden></p>
+      <div id="results"></div>
+      <button type="button" id="more" class="secondary" data-t="more" hidden>Carica altre visite</button>
+    </section>
+  </main>
+  <dialog id="detail">
+    <form method="dialog"><button class="secondary" data-t="close">Chiudi</button></form>
+    <div id="detail-content"></div>
+  </dialog>
+  <dialog id="checkout" aria-labelledby="checkout-title">
+    <h2 id="checkout-title" data-t="checkOut">Registra uscita</h2>
+    <p id="checkout-visitor"></p>
+    <p id="checkout-arrival" class="muted"></p>
+    <form id="checkout-form">
+      <label for="checkout-time" data-t="departureTime">Data e ora di uscita</label>
+      <input id="checkout-time" type="datetime-local" required>
+      <p id="checkout-status" class="feedback" role="status" hidden></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="checkout-cancel" data-t="cancel">Annulla</button>
+        <button type="submit" class="primary" id="checkout-save" data-t="save">Salva</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-visit" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title" data-t="deleteVisit">Elimina accesso</h2>
+    <p id="delete-description"></p>
+    <form id="delete-form">
+      <p id="delete-status" class="feedback" role="status" hidden></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="delete-cancel" autofocus data-t="cancel">Annulla</button>
+        <button type="submit" class="primary danger" id="delete-confirm" data-t="deleteVisit">Elimina accesso</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="notice-viewer" aria-labelledby="preview-title">
+    <header class="preview-header">
+      <h2 id="preview-title"></h2>
+      <a id="download-notice" data-t="downloadPdf" download>Scarica il PDF</a>
+      <form method="dialog"><button class="secondary" data-t="close">Chiudi</button></form>
+    </header>
+    <p id="preview-error" class="feedback error" data-t="previewError" role="status" hidden></p>
+    <img id="notice-image" alt="">
+  </dialog>
+</body>
+</html>
