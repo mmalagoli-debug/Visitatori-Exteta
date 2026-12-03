@@ -2,6 +2,7 @@ dist/
 outputs/
 data/
 notices/
+.sites-local/
 .env*
 .dev.vars*
 *.key
